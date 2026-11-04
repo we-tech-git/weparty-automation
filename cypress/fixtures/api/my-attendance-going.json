@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "message": "Presença consultada",
+  "data": {
+    "isAttending": true,
+    "status": "GOING"
+  }
+}

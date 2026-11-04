@@ -273,6 +273,159 @@ describe('Detalhes do evento', () => {
     cy.wait('@getEventDetailsRetry')
     eventDetailsPage.assertLoaded(feedEvent.name)
   })
+
+  it('CT-044-detalhes-cancelar-presenca: cancelar presença volta o botão para eu vou', () => {
+    // Arrange - confirma a presença primeiro
+    cy.fixture('api/attendance-success').then((fixture) => {
+      cy.intercept('PUT', /\/events\/evt-e2e-001\/attendance(\?.*)?$/, fixture).as('confirmAttendanceBeforeCancel')
+    })
+    eventDetailsPage.clickEuVou()
+    cy.wait('@confirmAttendanceBeforeCancel')
+    eventDetailsPage.assertConfirmed()
+
+    // Arrange - mock do cancelamento (PUT com status NOT_GOING)
+    cy.fixture('api/attendance-cancel-success').then((fixture) => {
+      cy.intercept('PUT', /\/events\/evt-e2e-001\/attendance(\?.*)?$/, fixture).as('cancelAttendance')
+    })
+
+    // Act
+    eventDetailsPage.clickConfirmed()
+
+    // Assert
+    cy.wait('@cancelAttendance')
+    eventDetailsPage.assertEuVouVisible()
+  })
+
+  it('CT-045-detalhes-presenca-inicial: evento já confirmado abre com o botão confirmado', () => {
+    // Arrange - a API de presença diz que o usuário já vai ao evento
+    cy.fixture('api/my-attendance-going').then((fixture) => {
+      cy.intercept('GET', /\/events\/evt-e2e-001\/my-attendance(\?.*)?$/, fixture).as('getMyAttendanceGoing')
+    })
+
+    // Act
+    eventDetailsPage.visit(EVENT_ID)
+
+    // Assert
+    cy.wait('@getMyAttendanceGoing')
+    eventDetailsPage.assertConfirmed()
+  })
+
+  it('CT-046-detalhes-desfavoritar: desfavoritar o evento volta o botão para favoritar', () => {
+    // Arrange - favorita primeiro
+    cy.fixture('api/toggle-favorite-success').then((fixture) => {
+      cy.intercept('POST', /\/events\/evt-e2e-001\/favorite(\?.*)?$/, fixture).as('favoriteBeforeRemove')
+    })
+    eventDetailsPage.clickFavorite()
+    cy.wait('@favoriteBeforeRemove')
+    eventDetailsPage.assertFavorited()
+
+    // Arrange - mock da remoção dos favoritos
+    cy.fixture('api/toggle-favorite-removed').then((fixture) => {
+      cy.intercept('POST', /\/events\/evt-e2e-001\/favorite(\?.*)?$/, fixture).as('removeFavorite')
+    })
+
+    // Act
+    eventDetailsPage.clickFavorited()
+
+    // Assert
+    cy.wait('@removeFavorite')
+    eventDetailsPage.assertNotFavorited()
+    eventDetailsPage.assertSnackbar('Removido dos favoritos.')
+  })
+
+  it('CT-047-detalhes-comentarios-lista: aba de comentários lista os comentários do evento', () => {
+    // Arrange
+    cy.fixture('api/event-comments-list').then((fixture) => {
+      cy.intercept('GET', /\/events\/evt-e2e-001\/comments(\?.*)?$/, fixture).as('getEventCommentsList')
+    })
+
+    // Act
+    eventDetailsPage.openCommentsTab()
+
+    // Assert
+    cy.wait('@getEventCommentsList')
+    eventDetailsPage.assertCommentCount(1)
+    eventDetailsPage.assertCommentAuthor('Maria Teste')
+    eventDetailsPage.assertCommentText('Adorei o evento!')
+  })
+
+  it('CT-048-detalhes-comentario-enviar: enviar um comentário exibe o texto e incrementa o contador', () => {
+    // Arrange - garante a lista vazia carregada antes de enviar
+    cy.fixture('api/event-comments-empty').then((fixture) => {
+      cy.intercept('GET', /\/events\/evt-e2e-001\/comments(\?.*)?$/, fixture).as('getCommentsBeforeSend')
+    })
+    eventDetailsPage.openCommentsTab()
+    cy.wait('@getCommentsBeforeSend')
+    eventDetailsPage.assertCommentsPanelVisible()
+
+    // Arrange - mock da criação do comentário
+    cy.fixture('api/comment-success').then((fixture) => {
+      cy.intercept('POST', /\/events\/evt-e2e-001\/comments(\?.*)?$/, fixture).as('createComment')
+    })
+    const commentText = 'Comentário novo do teste'
+
+    // Act
+    eventDetailsPage.typeComment(commentText)
+    eventDetailsPage.submitComment()
+
+    // Assert
+    cy.wait('@createComment')
+    eventDetailsPage.assertCommentText(commentText)
+    eventDetailsPage.assertCommentCount(1)
+    eventDetailsPage.assertCommentInputEmpty()
+  })
+
+  it('CT-049-detalhes-seguir-erro: falha ao seguir organizador mantém o botão e exibe snackbar', () => {
+    // Arrange
+    eventDetailsPage.assertNotFollowing()
+    cy.fixture('api/follow-error').then((fixture) => {
+      cy.intercept('POST', /\/follow(\?.*)?$/, {
+        statusCode: 500,
+        body: fixture,
+      }).as('followOrganizerError')
+    })
+
+    // Act
+    eventDetailsPage.clickFollow()
+
+    // Assert
+    cy.wait('@followOrganizerError')
+    eventDetailsPage.assertSnackbar('Não foi possível atualizar. Tente novamente.')
+    eventDetailsPage.assertNotFollowing()
+  })
+
+  it('CT-050-detalhes-presenca-erro: falha ao confirmar presença reverte o botão para eu vou', () => {
+    // Arrange
+    eventDetailsPage.assertEuVouVisible()
+    cy.fixture('api/attendance-error').then((fixture) => {
+      cy.intercept('PUT', /\/events\/evt-e2e-001\/attendance(\?.*)?$/, {
+        statusCode: 500,
+        body: fixture,
+      }).as('confirmAttendanceError')
+    })
+
+    // Act
+    eventDetailsPage.clickEuVou()
+
+    // Assert
+    cy.wait('@confirmAttendanceError')
+    eventDetailsPage.assertEuVouVisible()
+  })
+
+  it('CT-051-detalhes-sem-faq: evento sem perguntas frequentes não exibe a seção de FAQ', () => {
+    // Arrange
+    cy.fixture('api/event-details-no-faq').then((fixture) => {
+      cy.intercept('GET', /\/events\/evt-e2e-001(\?.*)?$/, fixture).as('getEventDetailsWithoutFaq')
+    })
+
+    // Act
+    eventDetailsPage.visit(EVENT_ID)
+
+    // Assert
+    cy.wait('@getEventDetailsWithoutFaq')
+    eventDetailsPage.assertLoaded(feedEvent.name)
+    eventDetailsPage.assertFaqSectionAbsent()
+  })
 })
 
 function mockEventDetailsReads () {

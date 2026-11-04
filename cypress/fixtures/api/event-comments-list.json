@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "message": "Comentários do evento",
+  "data": {
+    "comments": [
+      {
+        "id": "comment-e2e-001",
+        "content": "Adorei o evento!",
+        "createdAt": "2026-10-01T20:00:00.000Z",
+        "likesCount": 2,
+        "isLikedByMe": false,
+        "parentCommentId": null,
+        "user": {
+          "id": "user-e2e-002",
+          "name": "Maria Teste",
+          "profileImage": "",
+          "role": null
+        },
+        "replies": []
+      }
+    ]
+  }
+}

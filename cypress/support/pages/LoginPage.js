@@ -39,17 +39,49 @@ class LoginPage {
     cy.getBySel('login-password').should('have.attr', 'type', 'text')
   }
 
+  assertPasswordHidden () {
+    cy.getBySel('login-password').should('have.attr', 'type', 'password')
+  }
+
+  assertSubmitDisabled () {
+    cy.getBySel('login-submit').should('be.disabled').and('have.attr', 'aria-busy', 'true')
+  }
+
+  clickForgotPassword () {
+    cy.contains('a', 'Esqueci minha senha').click()
+  }
+
+  clickSignupLink () {
+    cy.contains('a', 'Cadastre-se').click()
+  }
+
+  assertSnackbar (message) {
+    cy.contains('.snackbar-message', message).should('be.visible')
+  }
+
   assertRedirectedToFeed () {
     cy.url({ timeout: LOGIN_REDIRECT_TIMEOUT }).should('include', ROUTES.FEED)
   }
 
-  /** Redirect de rota privada: `/login?next=<caminho original com query>` (WEPARTY-239). */
+/** Redirect de rota privada: `/login?next=<caminho original com query>` (WEPARTY-239). */
   assertOnLoginWithNext (nextPath) {
     cy.location({ timeout: LOGIN_REDIRECT_TIMEOUT }).should((loc) => {
       expect(loc.pathname).to.eq(ROUTES.LOGIN)
       expect(new URLSearchParams(loc.search).get('next')).to.eq(nextPath)
     })
     cy.getBySel('login-email', { timeout: LOGIN_FORM_VISIBLE_TIMEOUT }).should('be.visible')
+  }
+
+  assertRedirectedToConfirmEmail () {
+    cy.url({ timeout: LOGIN_REDIRECT_TIMEOUT }).should('match', /confirm-email|ConfirmEmail/i)
+  }
+
+  assertOnForgotPassword () {
+    cy.url({ timeout: LOGIN_REDIRECT_TIMEOUT }).should('match', /request-password|RequestPassword/i)
+  }
+
+  assertOnSignup () {
+    cy.url({ timeout: LOGIN_REDIRECT_TIMEOUT }).should('match', /signup/i)
   }
 
   assertStayedOnLogin () {

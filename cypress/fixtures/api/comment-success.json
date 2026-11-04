@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "message": "Comentário criado",
+  "data": {
+    "id": "comment-e2e-002",
+    "content": "Comentário criado pelo teste",
+    "createdAt": "2026-10-01T21:00:00.000Z",
+    "likesCount": 0,
+    "isLikedByMe": false,
+    "parentCommentId": null,
+    "user": {
+      "id": "user-e2e-me",
+      "name": "Usuário Teste",
+      "profileImage": "",
+      "role": null
+    },
+    "replies": []
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "message": "Presença cancelada",
+  "data": {
+    "status": "NOT_GOING",
+    "isAttending": false
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "success": true,
+  "message": "Evento removido dos favoritos",
+  "data": {
+    "isFavorite": false
+  }
+}

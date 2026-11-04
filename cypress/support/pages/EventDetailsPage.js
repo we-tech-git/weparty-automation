@@ -197,12 +197,62 @@ class EventDetailsPage {
     cy.contains('button', /confirmado!?/i).scrollIntoView().should('be.visible')
   }
 
+  clickConfirmed () {
+    cy.contains('button', /confirmado!?/i).scrollIntoView().click()
+  }
+
   clickFavorite () {
     cy.contains('button', /Favoritar/i).scrollIntoView().click()
   }
 
   assertFavorited () {
     cy.contains('button', /Favoritado/i).scrollIntoView().should('be.visible')
+  }
+
+  clickFavorited () {
+    cy.contains('button', /Favoritado/i).scrollIntoView().click()
+  }
+
+  assertNotFavorited () {
+    cy.contains('button', /Favoritar/i).scrollIntoView()
+      .should('be.visible')
+      .and('not.contain.text', 'Favoritado')
+  }
+
+  assertFaqSectionAbsent () {
+    cy.contains('button', /Perguntas Frequentes/).should('not.exist')
+  }
+
+  assertSnackbar (message) {
+    cy.contains('.snackbar-message', message).should('be.visible')
+  }
+
+  commentInput () {
+    return cy.get('.ic-input-pill input')
+  }
+
+  typeComment (text) {
+    this.commentInput().scrollIntoView().type(text)
+  }
+
+  submitComment () {
+    cy.get('.ic-comment-btn').scrollIntoView().click()
+  }
+
+  assertCommentInputEmpty () {
+    this.commentInput().should('have.value', '')
+  }
+
+  assertCommentAuthor (author) {
+    cy.contains('.cn-author', author).scrollIntoView().should('be.visible')
+  }
+
+  assertCommentText (text) {
+    cy.contains('.cn-text', text).scrollIntoView().should('be.visible')
+  }
+
+  assertCommentCount (count) {
+    cy.get('.ic-count-badge').should('contain.text', String(count))
   }
 
   clickShare () {
