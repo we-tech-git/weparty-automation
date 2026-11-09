@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "data": {
+    "users": [
+      {
+        "id": "user-rec-1",
+        "name": "Ana Silva",
+        "username": "anasilva",
+        "profileImage": "https://i.pravatar.cc/150?u=ana",
+        "isFollowing": false
+      },
+      {
+        "id": "user-rec-2",
+        "name": "Bruno Santos",
+        "username": "brunosantos",
+        "profileImage": "https://i.pravatar.cc/150?u=bruno",
+        "isFollowing": true
+      },
+      {
+        "id": "user-rec-3",
+        "name": "Carla Oliveira",
+        "username": "carlaoliveira",
+        "profileImage": null,
+        "isFollowing": false
+      }
+    ]
+  }
+}

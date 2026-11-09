@@ -14,6 +14,9 @@ export const ROUTES = {
   UPDATES: '/updates',
   PROFILE: '/profile',
   INTEREST_PREFIX: '/interests/',
+  REQUEST_PASSWORD: '/request-password',
+  RESET_PASSWORD: '/reset-password',
+  VERIFY_PIN: '/verify-pin',
 }
 
 // Rotas do we-party-cms (espaço do produtor/admin), relativas ao `cmsUrl`.

@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "message": "Interesses recomendados",
+  "data": {
+    "interests": [
+      {
+        "id": "int-funk",
+        "name": "Funk",
+        "createdBy": "system",
+        "hasInterest": false
+      },
+      {
+        "id": "int-pagode",
+        "name": "Pagode",
+        "createdBy": "system",
+        "hasInterest": true
+      },
+      {
+        "id": "int-hiphop",
+        "name": "Hip Hop",
+        "createdBy": "system",
+        "hasInterest": false
+      }
+    ]
+  }
+}

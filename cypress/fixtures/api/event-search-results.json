@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "data": {
+    "events": [
+      {
+        "id": "evt-funk-sp",
+        "name": "Baile Funk SP",
+        "location": "São Paulo, SP",
+        "date": "2026-12-15T22:00:00Z"
+      },
+      {
+        "id": "evt-funk-rj",
+        "name": "Funk no Rio",
+        "location": "Rio de Janeiro, RJ",
+        "date": "2026-12-20T23:00:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "success": true,
+  "data": {
+    "interest": {
+      "id": "int-rock",
+      "name": "Rock",
+      "slug": "rock",
+      "emoji": "",
+ "description": "Eventos de rock clássico, alternativo e indie.",
+      "welcomeText": "Bem-vindo à comunidade Rock!",
+      "coverImageUrl": "https://picsum.photos/seed/rockcover/1200/600",
+      "followersCount": 1250,
+      "activeEventsCount": 42,
+      "isFollowing": false
+    },
+    "heroSlides": [
+      { "image": "https://picsum.photos/seed/rock1/800/500" },
+      { "image": "https://picsum.photos/seed/rock2/800/500" }
+    ],
+    "featuredEvents": [
+      {
+        "id": "evt-rock-feat-1",
+        "title": "Noite do Rock Clássico",
+        "name": "Noite do Rock Clássico",
+        "startDate": "2026-12-05T21:00:00Z",
+        "date": "2026-12-05T21:00:00Z",
+        "location": "Curitiba, PR",
+        "images": [{ "url": "https://picsum.photos/seed/rockfeat/400/300" }],
+        "image": "https://picsum.photos/seed/rockfeat/400/300",
+        "eventInterests": [],
+        "_count": { "likes": 0, "comments": 0 }
+      }
+    ],
+    "upcomingEvents": [
+      {
+        "id": "evt-rock-up-1",
+        "title": "Festival Alternativo",
+        "name": "Festival Alternativo",
+        "startDate": "2026-12-15T18:00:00Z",
+        "date": "2026-12-15T18:00:00Z",
+        "location": "Belo Horizonte, MG",
+        "images": [{ "url": "https://picsum.photos/seed/rockup/400/300" }],
+        "image": "https://picsum.photos/seed/rockup/400/300",
+        "eventInterests": [],
+        "_count": { "likes": 0, "comments": 0 }
+      }
+    ],
+    "relatedInterests": [
+    ],
+    "topPeople": {
+      "following": [],
+      "others": [
+        { "id": "user-top-1", "name": "João Rocker", "username": "joaorocker", "profileImage": "https://i.pravatar.cc/150?u=joao" }
+      ]
+    },
+    "sampleFollowers": [
+      { "id": "user-sf-1", "name": "Ana Fã", "profileImage": "https://i.pravatar.cc/150?u=anafa" }
+    ]
+  }
+}

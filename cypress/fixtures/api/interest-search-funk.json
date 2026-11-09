@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "message": "Resultados da busca",
+  "data": {
+    "interests": [
+      {
+        "id": "int-funk",
+        "name": "Funk",
+        "createdBy": "system",
+        "hasInterest": false
+      }
+    ]
+  }
+}

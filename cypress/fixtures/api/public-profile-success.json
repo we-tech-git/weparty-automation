@@ -1,0 +1,41 @@
+{
+  "success": true,
+  "data": {
+    "id": "user-public-1",
+    "name": "Mariana Costa",
+    "username": "marianacosta",
+    "profileImage": "https://i.pravatar.cc/150?u=mariana",
+    "profileCoverImage": null,
+    "bio": "Amante de música ao vivo e festivais indie.",
+    "createdAt": "2024-06-15T12:00:00Z",
+    "followersCount": 128,
+    "followingCount": 45,
+    "isFollowing": false,
+    "interests": [
+      { "id": "int-1", "name": "Indie", "slug": "indie" },
+      { "id": "int-2", "name": "Rock", "slug": "rock" }
+    ],
+    "likedEvents": [
+      {
+        "id": "evt-liked-1",
+        "name": "Festival Indie Vibes",
+        "date": "2026-12-10T20:00:00Z",
+        "location": "São Paulo, SP",
+        "image": "https://picsum.photos/seed/indie/300/200"
+      }
+    ],
+    "eventAttendances": [
+      {
+        "event": {
+          "id": "evt-conf-1",
+          "name": "Rock in Rio Night",
+          "date": "2026-11-20T19:00:00Z",
+          "location": "Rio de Janeiro, RJ",
+          "image": "https://picsum.photos/seed/rock/300/200"
+        }
+      }
+    ],
+    "showLikedEvents": true,
+    "showConfirmedEvents": true
+  }
+}
