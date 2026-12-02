@@ -201,18 +201,56 @@ describe('Recuperação de senha', () => {
 
     it('CT-410-reset-password-invalid-token: token inválido exibe erro e redireciona para /request-password', () => {
       // Arrange
-      cy.intercept('POST', /\/password\/verify-token(\?.*)?$/, {
-        statusCode: 400,
-        body: { success: false, message: 'Token inválido ou expirado.' },
-      }).as('verifyTokenError')
-      resetPasswordPage.visit('expired-token', 'usuario@teste.com')
+      cy.fixture('api/password-token-invalid').then(fixture => {
+        cy.intercept('POST', /\/password\/verify-token(\?.*)?$/, {
+          statusCode: 400,
+          body: fixture,
+        }).as('verifyTokenInvalid')
+      })
+      resetPasswordPage.visit('invalid-token-xyz', 'usuario@teste.com')
 
       // Act
-      cy.wait('@verifyTokenError')
+      cy.wait('@verifyTokenInvalid')
 
       // Assert
-      resetPasswordPage.assertErrorMessage(/inválido|expirado/i)
+      resetPasswordPage.assertErrorMessage(/inválido/i)
       cy.url({ timeout: 15000 }).should('include', '/request-password')
+    })
+
+    it('CT-419-reset-password-expired-token: token expirado exibe erro e redireciona para /request-password', () => {
+      // Arrange
+      cy.fixture('api/password-token-expired').then(fixture => {
+        cy.intercept('POST', /\/password\/verify-token(\?.*)?$/, {
+          statusCode: 400,
+          body: fixture,
+        }).as('verifyTokenExpired')
+      })
+      resetPasswordPage.visit('expired-token-abc', 'usuario@teste.com')
+
+      // Act
+      cy.wait('@verifyTokenExpired')
+
+      // Assert
+      resetPasswordPage.assertErrorMessage(/expirado/i)
+      cy.url({ timeout: 15000 }).should('include', '/request-password')
+    })
+
+    it('CT-420-reset-password-malformed-token: token malformado exibe erro sem chamar API de reset', () => {
+      // Arrange
+      cy.fixture('api/password-token-invalid').then(fixture => {
+        cy.intercept('POST', /\/password\/verify-token(\?.*)?$/, {
+          statusCode: 400,
+          body: fixture,
+        }).as('verifyTokenMalformed')
+      })
+      resetPasswordPage.visit('!!!malformed!!!', 'usuario@teste.com')
+
+      // Act
+      cy.wait('@verifyTokenMalformed')
+
+      // Assert — campos de senha não devem aparecer quando token é inválido
+      resetPasswordPage.assertErrorMessage(/inválido/i)
+      cy.get('input[type="password"]').should('not.exist')
     })
   })
 })

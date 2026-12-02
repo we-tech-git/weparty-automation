@@ -104,4 +104,50 @@ describe('Página de Adicionar Amigos (/add-friends)', () => {
     // Assert
     addFriendsPage.assertErrorState()
   })
+
+  it('CT-419-add-friends-skip: link "Pular esta etapa" redireciona para /congratulations', () => {
+    // Arrange + Act
+    addFriendsPage.visit()
+    cy.wait('@getUserRecommendations')
+    addFriendsPage.clickSkip()
+
+    // Assert
+    addFriendsPage.assertRedirectedToCongratulations()
+  })
+
+  it('CT-420-add-friends-finish: botão Concluir redireciona para /congratulations', () => {
+    // Arrange + Act
+    addFriendsPage.visit()
+    cy.wait('@getUserRecommendations')
+    addFriendsPage.clickFinish()
+
+    // Assert
+    addFriendsPage.assertRedirectedToCongratulations()
+  })
+
+  it('CT-421-add-friends-unfollow: deixar de seguir um usuário já seguido atualiza o botão', () => {
+    // Arrange — primeiro segue, depois deixa de seguir
+    cy.fixture('api/follow-success').then(fixture => {
+      cy.intercept('POST', /\/follow(\?.*)?$/, fixture).as('followUser')
+    })
+    cy.fixture('api/follow-success').then(fixture => {
+      cy.intercept('DELETE', /\/follow(\?.*)?$/, fixture).as('unfollowUser')
+    })
+    addFriendsPage.visit()
+    cy.wait('@getUserRecommendations')
+    addFriendsPage.clickFollowButton('Ana Silva')
+    cy.wait('@followUser')
+    addFriendsPage.assertFollowing('Ana Silva')
+
+    // Act — clica novamente para deixar de seguir
+    addFriendsPage.clickFollowButton('Ana Silva')
+    cy.wait('@unfollowUser')
+
+    // Assert — botão volta ao estado original ("Seguir" ou " seguir")
+    cy.contains('.user-item', 'Ana Silva')
+      .find('button')
+      .first()
+      .invoke('text')
+      .then(text => expect(text.trim().toLowerCase()).to.eq('seguir'))
+  })
 })

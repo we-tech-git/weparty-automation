@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "message": "Estatísticas recuperadas",
+  "data": {
+    "totalUsers": 1200,
+    "totalEvents": 350,
+    "activeUsers": 890
+  }
+}

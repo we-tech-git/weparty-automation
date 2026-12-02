@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "message": "Login realizado",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock-admin",
+    "user": {
+      "uid": "admin-001",
+      "username": "admin_weparty",
+      "name": "Admin WeParty",
+      "email": "admin@wepartyapp.com",
+      "photoURL": "",
+      "birthday": null,
+      "gender": "",
+      "role": "admin"
+    }
+  }
+}

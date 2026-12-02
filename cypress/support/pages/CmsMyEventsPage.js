@@ -28,6 +28,34 @@ class CmsMyEventsPage {
   assertBulkBarVisible (visible = true) {
     cy.getBySel('bulk-bar').should('have.attr', 'aria-hidden', visible ? 'false' : 'true')
   }
+
+  // --- CRUD: exclusão individual e verificação de status ---
+
+  /** Abre o menu de ações do card e clica em "Editar". */
+  openEditFromMenu (index) {
+    this.cards().eq(index).find('[data-testid="event-menu"]').click()
+    cy.getBySel('event-edit').click()
+  }
+
+  /** Confirma a exclusão no modal (já aberto). */
+  confirmDelete () {
+    cy.getBySel('delete-confirm').click()
+  }
+
+  /** Verifica se um card com o título esperado existe na lista. */
+  assertCardWithTitleExists (title) {
+    cy.getBySel('event-title').should('contain.text', title)
+  }
+
+  /** Verifica se nenhum card contém o texto informado. */
+  assertCardWithTitleNotExists (title) {
+    cy.getBySel('event-title').should('not.contain', title)
+  }
+
+  /** Verifica o badge de status de um card pelo índice. */
+  assertCardStatus (index, statusText) {
+    this.cards().eq(index).find('[data-testid="event-status"]').should('contain.text', statusText)
+  }
 }
 
 export const cmsMyEventsPage = new CmsMyEventsPage()

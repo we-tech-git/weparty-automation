@@ -146,8 +146,9 @@ function renderSpec (spec) {
   const initial = spec.title.trim().charAt(0).toUpperCase()
   const testRows = spec.tests.map((test) => renderTest(test, spec.title)).join('')
 
-  return `<section class="spec card" data-spec data-status="${spec.status}">
-    <header class="spec-head">
+  const isOpen = spec.status === 'failed' ? ' open' : ''
+  return `<details class="spec card" data-spec data-status="${spec.status}"${isOpen}>
+    <summary class="spec-head">
       <div class="spec-id">
         <span class="spec-avatar" aria-hidden="true">${esc(initial)}</span>
         <div>
@@ -163,12 +164,21 @@ function renderSpec (spec) {
       <div class="spec-track" aria-hidden="true">
         <span class="spec-fill spec-fill--${spec.status}" data-width="${percent}" style="width:${percent}%"></span>
       </div>
-    </header>
+    </summary>
     <ul class="tests">${testRows}</ul>
-  </section>`
+  </details>`
 }
 
-const specsHtml = specs.map(renderSpec).join('')
+// Ordenar specs: falhas primeiro, depois pendentes, depois passed; dentro do mesmo status por duração decrescente
+const sortedSpecs = [...specs].sort((a, b) => {
+  const statusOrder = { failed: 0, pending: 1, passed: 2 }
+  const sa = statusOrder[a.status] ?? 3
+  const sb = statusOrder[b.status] ?? 3
+  if (sa !== sb) return sa - sb
+  return b.duration - a.duration
+})
+
+const specsHtml = sortedSpecs.map(renderSpec).join('')
 
 const html = `<!doctype html>
 <html lang="pt-BR">
@@ -285,7 +295,13 @@ a{color:inherit}
 .specs{display:grid;gap:18px}
 .spec{padding:0;overflow:hidden;opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
 .spec.is-visible{opacity:1;transform:none}
-.spec-head{display:grid;grid-template-columns:1.2fr auto;gap:14px 24px;align-items:center;padding:22px 26px 16px}
+.spec summary{list-style:none;cursor:pointer}
+.spec summary::-webkit-details-marker{display:none}
+.spec summary::marker{display:none;content:""}
+.spec-head{display:grid;grid-template-columns:1.2fr auto;gap:14px 24px;align-items:center;padding:22px 26px 16px;position:relative}
+.spec-head::after{content:"▾";position:absolute;right:26px;top:28px;font-size:.9rem;color:var(--muted);transition:transform .2s ease}
+.spec[open] .spec-head::after{transform:rotate(180deg)}
+.spec:not([open]) .spec-track{margin-bottom:0}
 .spec-id{display:flex;align-items:center;gap:14px;min-width:0}
 .spec-avatar{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--grad);color:#fff;font-family:var(--font-display);font-size:1.25rem;box-shadow:0 12px 22px -14px rgba(255,95,143,.85)}
 .spec-head h2{font-family:var(--font-display);font-size:1.28rem;margin:0;letter-spacing:-.01em;line-height:1.1}
@@ -431,8 +447,11 @@ a{color:inherit}
   </section>
 
   <footer class="footer">
-    <span>Gerado em ${esc(finishedAt.toLocaleString('pt-BR'))} · <b>weparty-automation</b></span>
-    <span>${specs.length} specs · ${total} testes · Cypress</span>
+    <span>Gerado <time id="reportTime" datetime="${finishedAt.toISOString()}">${esc(finishedAt.toLocaleString('pt-BR'))}</time> · <b>weparty-automation</b></span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button id="copySummary" class="pill" style="cursor:pointer;border:1px solid var(--line);background:#fff;font-family:var(--font-body)" aria-label="Copiar resumo">📋 Copiar resumo</button>
+      <span>${specs.length} specs · ${total} testes · Cypress</span>
+    </div>
   </footer>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -543,6 +562,52 @@ a{color:inherit}
       searchInput.focus()
     }
   })
+
+  // Timestamp relativo
+  var timeEl = document.getElementById('reportTime')
+  if (timeEl) {
+    function updateRelative () {
+      var diff = Date.now() - new Date(timeEl.getAttribute('datetime')).getTime()
+      var secs = Math.floor(diff / 1000)
+      var label = ''
+      if (secs < 60) label = 'agora mesmo'
+      else if (secs < 3600) label = 'há ' + Math.floor(secs / 60) + ' min'
+      else if (secs < 86400) label = 'há ' + Math.floor(secs / 3600) + 'h'
+      else label = 'há ' + Math.floor(secs / 86400) + ' dias'
+      timeEl.textContent = timeEl.getAttribute('datetime').slice(0, 10).replace(/-/g, '/') + ' · ' + label
+    }
+    updateRelative()
+    setInterval(updateRelative, 60000)
+  }
+
+  // Copiar resumo
+  var copyBtn = document.getElementById('copySummary')
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var lines = [
+        '🧪 WeParty Automation — Relatório E2E',
+        '📅 ' + (timeEl ? timeEl.getAttribute('datetime').slice(0, 16).replace('T', ' ') : ''),
+        '',
+        '✅ ' + ${passed} + ' passaram | ❌ ' + ${failed} + ' falharam | ⏳ ' + ${pending} + ' pendentes',
+        '📊 Taxa: ' + ${passPercent} + '% (' + ${total} + ' testes em ' + ${specs.length} + ' specs)',
+        '⏱️ Duração: ${esc(duration)}',
+      ]
+      if (${failed} > 0) {
+        lines.push('', '🔴 Specs com falha:')
+        document.querySelectorAll('.spec[data-status="failed"] .spec-head h2').forEach(function (h) {
+          lines.push('  • ' + h.textContent.trim())
+        })
+      }
+      var text = lines.join('\\n')
+      navigator.clipboard.writeText(text).then(function () {
+        copyBtn.textContent = '✅ Copiado!'
+        setTimeout(function () { copyBtn.textContent = '📋 Copiar resumo' }, 2000)
+      }).catch(function () {
+        copyBtn.textContent = '❌ Erro'
+        setTimeout(function () { copyBtn.textContent = '📋 Copiar resumo' }, 2000)
+      })
+    })
+  }
 
   if (!reduceMotion && passPercent === 100) {
     var canvas = document.getElementById('confetti')
